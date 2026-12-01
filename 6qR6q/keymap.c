@@ -409,12 +409,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       }
       return false;
     // Custom QMK starts
-    // Layers 3 and 4 on hold; Space then one-shot Shift on tap.
+    // Layers 3 and 4 on hold; one-shot Shift on tap.
     case LT(4, KC_NO):
     case LT(3, KC_NO):
       if (record->tap.count) {
         if (record->event.pressed) {
-          tap_unmodified_space();
           set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
         }
         return false;
