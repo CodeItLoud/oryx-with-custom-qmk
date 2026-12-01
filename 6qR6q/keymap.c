@@ -18,7 +18,7 @@ enum custom_keycodes {
 
 
 // Custom QMK starts
-// Hold for the layer; the left tap becomes one-shot Shift in process_record_user().
+// Hold for the layer; taps are handled as Space in process_record_user().
 #define HOME_THUMB_LEFT LT(2, KC_NO)
 #define HOME_THUMB_RIGHT LT(5, KC_SPACE)
 #define NAV_HOME_SHIFT OSM(MOD_LSFT)
@@ -295,7 +295,14 @@ void add_to_history(uint16_t keycode) {
 
 // Custom QMK: prefix a character with Space after an unmodified home-row OSM tap.
 static bool prepend_space_to_oneshot_shift = false;
-static bool last_tap_was_left_home_thumb = false;
+
+enum home_thumb_side {
+  HOME_THUMB_NONE,
+  HOME_THUMB_LEFT_SIDE,
+  HOME_THUMB_RIGHT_SIDE,
+};
+
+static uint8_t last_home_thumb_tap = HOME_THUMB_NONE;
 
 static bool is_typed_character(uint16_t keycode, keyrecord_t *record) {
   if (IS_QK_MOD_TAP(keycode)) {
@@ -334,6 +341,19 @@ static void tap_unmodified_space(void) {
   set_oneshot_mods(saved_oneshot_mods);
 }
 
+// Custom QMK: both home thumbs type Space; alternating sides also arms Shift.
+static void tap_home_thumb(uint8_t side) {
+  bool alternated_sides = last_home_thumb_tap != HOME_THUMB_NONE &&
+                          last_home_thumb_tap != side;
+
+  last_was_s_tap = false;
+  tap_unmodified_space();
+  if (alternated_sides) {
+    set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
+  }
+  last_home_thumb_tap = side;
+}
+
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   if (record->event.pressed && prepend_space_to_oneshot_shift) {
@@ -348,7 +368,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
   if (record->event.pressed &&
       keycode != HOME_THUMB_LEFT && keycode != HOME_THUMB_RIGHT) {
-    last_tap_was_left_home_thumb = false;
+    last_home_thumb_tap = HOME_THUMB_NONE;
   }
 
   switch (keycode) {
@@ -404,28 +424,24 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case HOME_THUMB_LEFT:
       if (record->tap.count) {
         if (record->event.pressed) {
-          set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
-          last_tap_was_left_home_thumb = true;
+          tap_home_thumb(HOME_THUMB_LEFT_SIDE);
         }
         return false;
       }
       if (record->event.pressed) {
-        last_tap_was_left_home_thumb = false;
+        last_home_thumb_tap = HOME_THUMB_NONE;
       }
       return true;
 
     case HOME_THUMB_RIGHT:
-      if (record->tap.count && last_tap_was_left_home_thumb) {
+      if (record->tap.count) {
         if (record->event.pressed) {
-          tap_unmodified_space();
-          set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
-        } else {
-          last_tap_was_left_home_thumb = false;
+          tap_home_thumb(HOME_THUMB_RIGHT_SIDE);
         }
         return false;
       }
       if (record->event.pressed) {
-        last_tap_was_left_home_thumb = false;
+        last_home_thumb_tap = HOME_THUMB_NONE;
       }
       return true;
 
