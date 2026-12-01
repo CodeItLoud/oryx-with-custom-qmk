@@ -13,7 +13,8 @@
 
 #define QUICK_TAP_TERM 0
 
-#define COMBO_TERM 100
+// Resolve overlapping three- and six-key chords after the full chord is held.
+#define COMBO_NO_TIMER
 
 #define USB_SUSPEND_WAKEUP_DELAY 0
 #define SERIAL_NUMBER "6qR6q/No79X6"

@@ -35,10 +35,11 @@ const uint16_t PROGMEM caps_lock_combo[] = {
 };
 
 combo_t key_combos[] = {
+  // Keep the longest overlapping chord first so it wins when all keys are down.
+  COMBO(caps_lock_combo, KC_CAPS_LOCK),
   COMBO(caps_word_combo, CW_TOGG),
   COMBO(coast_combo, CW_TOGG),
   COMBO(y_caps_word_combo, CW_TOGG),
-  COMBO(caps_lock_combo, KC_CAPS_LOCK),
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
