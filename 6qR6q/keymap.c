@@ -26,15 +26,19 @@ enum custom_keycodes {
 #define MAGIC_H_KEY MT(MOD_RGUI, KC_H)
 #define MAGIC_C_KEY KC_C
 
-// Custom QMK: layer-0 three-key chords.
+// Custom QMK: layer-0 Caps Word and Caps Lock chords.
 const uint16_t PROGMEM caps_word_combo[] = {KC_Z, KC_LBRC, LT(4, KC_COMMA), COMBO_END};
 const uint16_t PROGMEM coast_combo[] = {LT(3, KC_G), KC_W, KC_Y, COMBO_END};
 const uint16_t PROGMEM y_caps_word_combo[] = {KC_Y, KC_LBRC, LT(4, KC_COMMA), COMBO_END};
+const uint16_t PROGMEM caps_lock_combo[] = {
+  KC_Z, KC_LBRC, LT(4, KC_COMMA), LT(3, KC_G), KC_W, KC_Y, COMBO_END
+};
 
 combo_t key_combos[] = {
   COMBO(caps_word_combo, CW_TOGG),
   COMBO(coast_combo, CW_TOGG),
   COMBO(y_caps_word_combo, CW_TOGG),
+  COMBO(caps_lock_combo, KC_CAPS_LOCK),
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
