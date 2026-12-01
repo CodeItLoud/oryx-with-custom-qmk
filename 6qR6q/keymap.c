@@ -334,6 +334,7 @@ static void tap_unmodified_space(void) {
   clear_mods();
   clear_weak_mods();
   clear_oneshot_mods();
+  caps_word_off();
   tap_code(KC_SPACE);
   add_to_history(KC_SPACE);
   set_mods(saved_mods);
