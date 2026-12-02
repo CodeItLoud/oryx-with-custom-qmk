@@ -301,13 +301,14 @@ void add_to_history(uint16_t keycode) {
 // Custom QMK: prefix a character with Space after an unmodified home-row OSM tap.
 static bool prepend_space_to_oneshot_shift = false;
 
-enum home_thumb_side {
-  HOME_THUMB_NONE,
-  HOME_THUMB_LEFT_SIDE,
-  HOME_THUMB_RIGHT_SIDE,
+enum thumb_side {
+  THUMB_NONE,
+  THUMB_LEFT_SIDE,
+  THUMB_RIGHT_SIDE,
 };
 
-static uint8_t last_home_thumb_tap = HOME_THUMB_NONE;
+static uint8_t last_home_thumb_tap = THUMB_NONE;
+static uint8_t last_shift_thumb_tap = THUMB_NONE;
 
 static bool is_typed_character(uint16_t keycode, keyrecord_t *record) {
   if (IS_QK_MOD_TAP(keycode)) {
@@ -349,7 +350,7 @@ static void tap_unmodified_space(void) {
 
 // Custom QMK: both home thumbs type Space; alternating sides also arms Shift.
 static void tap_home_thumb(uint8_t side) {
-  bool alternated_sides = last_home_thumb_tap != HOME_THUMB_NONE &&
+  bool alternated_sides = last_home_thumb_tap != THUMB_NONE &&
                           last_home_thumb_tap != side;
 
   last_was_s_tap = false;
@@ -358,6 +359,19 @@ static void tap_home_thumb(uint8_t side) {
     set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
   }
   last_home_thumb_tap = side;
+}
+
+// Custom QMK: shift thumbs arm Shift; alternating sides also type Space.
+static void tap_shift_thumb(uint8_t side) {
+  bool alternated_sides = last_shift_thumb_tap != THUMB_NONE &&
+                          last_shift_thumb_tap != side;
+
+  last_was_s_tap = false;
+  if (alternated_sides) {
+    tap_unmodified_space();
+  }
+  set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
+  last_shift_thumb_tap = side;
 }
 
 
@@ -374,7 +388,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
   if (record->event.pressed &&
       keycode != HOME_THUMB_LEFT && keycode != HOME_THUMB_RIGHT) {
-    last_home_thumb_tap = HOME_THUMB_NONE;
+    last_home_thumb_tap = THUMB_NONE;
+  }
+
+  if (record->event.pressed &&
+      keycode != LT(4, KC_NO) && keycode != LT(3, KC_NO)) {
+    last_shift_thumb_tap = THUMB_NONE;
   }
 
   switch (keycode) {
@@ -415,38 +434,52 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       }
       return false;
     // Custom QMK starts
-    // Layers 3 and 4 on hold; one-shot Shift on tap.
+    // Layers 3 and 4 on hold; one-shot Shift, plus Space after changing sides.
     case LT(4, KC_NO):
+      if (record->tap.count) {
+        if (record->event.pressed) {
+          tap_shift_thumb(THUMB_LEFT_SIDE);
+        }
+        return false;
+      }
+      if (record->event.pressed) {
+        last_shift_thumb_tap = THUMB_NONE;
+      }
+      return true;
+
     case LT(3, KC_NO):
       if (record->tap.count) {
         if (record->event.pressed) {
-          set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
+          tap_shift_thumb(THUMB_RIGHT_SIDE);
         }
         return false;
+      }
+      if (record->event.pressed) {
+        last_shift_thumb_tap = THUMB_NONE;
       }
       return true;
 
     case HOME_THUMB_LEFT:
       if (record->tap.count) {
         if (record->event.pressed) {
-          tap_home_thumb(HOME_THUMB_LEFT_SIDE);
+          tap_home_thumb(THUMB_LEFT_SIDE);
         }
         return false;
       }
       if (record->event.pressed) {
-        last_home_thumb_tap = HOME_THUMB_NONE;
+        last_home_thumb_tap = THUMB_NONE;
       }
       return true;
 
     case HOME_THUMB_RIGHT:
       if (record->tap.count) {
         if (record->event.pressed) {
-          tap_home_thumb(HOME_THUMB_RIGHT_SIDE);
+          tap_home_thumb(THUMB_RIGHT_SIDE);
         }
         return false;
       }
       if (record->event.pressed) {
-        last_home_thumb_tap = HOME_THUMB_NONE;
+        last_home_thumb_tap = THUMB_NONE;
       }
       return true;
 
