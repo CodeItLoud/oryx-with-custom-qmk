@@ -24,7 +24,6 @@ enum custom_keycodes {
 #define NAV_HOME_SHIFT OSM(MOD_LSFT)
 #define NUM_HOME_SHIFT OSM(MOD_RSFT)
 #define MAGIC_H_KEY MT(MOD_RGUI, KC_H)
-#define MAGIC_C_KEY KC_C
 
 // Custom QMK: layer-0 Caps Word and Caps Lock chords.
 const uint16_t PROGMEM caps_word_combo[] = {KC_Z, KC_LBRC, LT(4, KC_COMMA), COMBO_END};
@@ -44,7 +43,7 @@ combo_t key_combos[] = {
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT_voyager(
-    KC_ESCAPE,      KC_Q,       MAGIC_C_KEY,           KC_U,           KC_A,           KC_QUOTE,                                           KC_P,           KC_B,           KC_M,           KC_L,           KC_F,           KC_MINUS,
+    KC_ESCAPE,      KC_Q,              KC_C,           KC_U,           KC_A,           KC_QUOTE,                                           KC_P,           KC_B,           KC_M,           KC_L,           KC_F,           KC_MINUS,
     CW_TOGG,        MT(MOD_LGUI, KC_SCLN),         MT(MOD_LSFT, KC_S), MT(MOD_LALT, KC_I), MT(MOD_LCTL, KC_E),           KC_O,                                           KC_D,           MT(MOD_RCTL, KC_T), MT(MOD_LALT, KC_N), MT(MOD_RSFT, KC_R), MAGIC_H_KEY, KC_X,
     MT(MOD_LGUI, KC_SLASH),KC_TRANSPARENT, KC_Z,           KC_LBRC,        LT(4, KC_COMMA), KC_DOT,                                       KC_V,           LT(3, KC_G),           KC_W,           KC_Y,           KC_K,           KC_J,
     KC_TRANSPARENT, KC_7,           KC_5,           KC_3,           LT(4, KC_NO),   HOME_THUMB_LEFT,                                    HOME_THUMB_RIGHT,LT(3, KC_NO),     KC_EQL,           LSFT(KC_EQL),           KC_GRV,           KC_8,
@@ -542,33 +541,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
       }
       return true;
-
-    case MAGIC_C_KEY:
-      if (record->event.pressed) {
-        bool was_caps_word_on = is_caps_word_on();
-
-        // Look back at the history array!
-        // index 0 is two keys ago; index 1 is the immediate last key
-
-        if (history_key_is(1, KC_J)) {
-          tap_code(KC_BSPC); // Sendet garantiert ein echtes Backspace
-          if (was_caps_word_on) {
-            caps_word_on();
-          }
-          SEND_STRING(was_caps_word_on ? "Q" : "q");
-          key_history[KEY_HISTORY_SIZE - 1] = was_caps_word_on ? LSFT(KC_Q) : KC_Q;
-        } else {
-          if (was_caps_word_on) {
-            tap_code16(LSFT(KC_C));
-          } else {
-            tap_code(KC_C);
-          }
-          add_to_history(was_caps_word_on ? LSFT(KC_C) : KC_C);
-        }
-
-        return false;
-      }
-      return false;
 
     case KC_S:
         if (record->event.pressed) {
