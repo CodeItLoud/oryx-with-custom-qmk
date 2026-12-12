@@ -515,13 +515,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         // Look back at the history array!
         // index 0 is two keys ago; index 1 is the immediate last key
 
-        if (history_key_is(0, KC_O) && history_key_is(1, KC_E)) {
-          SEND_STRING(was_caps_word_on ? "S" : "s");
-          add_to_history(was_caps_word_on ? LSFT(KC_S) : KC_S);
-        } else if (history_key_is(0, KC_O) && history_key_is(1, KC_A)) {
-          SEND_STRING(was_caps_word_on ? "S" : "s");
-          add_to_history(was_caps_word_on ? LSFT(KC_S) : KC_S);
-        } else if (history_key_is(0, KC_S) && history_key_is(1, KC_I)) {
+        if (history_key_is(0, KC_S) && history_key_is(1, KC_I)) {
           tap_code(KC_BSPC); // Sendet garantiert ein echtes Backspace
           if (was_caps_word_on) {
             caps_word_on();
