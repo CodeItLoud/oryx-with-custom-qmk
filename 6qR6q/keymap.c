@@ -361,10 +361,18 @@ static void tap_unmodified_space(void) {
 
 // Custom QMK: both home thumbs type Space; alternating sides also arms Shift.
 static void tap_home_thumb(uint8_t side) {
+  last_was_s_tap = false;
+
+  // Ctrl+Space is a shortcut, so skip typing history and alternating-thumb Shift.
+  if (get_mods() & MOD_MASK_CTRL) {
+    last_home_thumb_tap = THUMB_NONE;
+    tap_code(KC_SPACE);
+    return;
+  }
+
   bool alternated_sides = last_home_thumb_tap != THUMB_NONE &&
                           last_home_thumb_tap != side;
 
-  last_was_s_tap = false;
   tap_unmodified_space();
   if (alternated_sides) {
     set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
