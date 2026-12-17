@@ -221,8 +221,6 @@ bool rgb_matrix_indicators_user(void) {
 }
 
 
-static bool last_was_s_tap = false;
-
 // Define how many past keystrokes you want to remember
 #define KEY_HISTORY_SIZE 2
 #define KEY_HISTORY_ALLOWED_MODS (MOD_MASK_SHIFT | MOD_BIT(KC_RALT))
@@ -361,8 +359,6 @@ static void tap_unmodified_space(void) {
 
 // Custom QMK: both home thumbs type Space; alternating sides also arms Shift.
 static void tap_home_thumb(uint8_t side) {
-  last_was_s_tap = false;
-
   // Ctrl+Space is a shortcut, so skip typing history and alternating-thumb Shift.
   if (get_mods() & MOD_MASK_CTRL) {
     last_home_thumb_tap = THUMB_NONE;
@@ -382,7 +378,6 @@ static void tap_home_thumb(uint8_t side) {
 
 // Custom QMK: shift thumbs arm Shift and remember their side for the next tap.
 static void tap_shift_thumb(uint8_t side) {
-  last_was_s_tap = false;
   set_oneshot_mods(get_oneshot_mods() | MOD_BIT(KC_LSFT));
   pending_shift_thumb_side = side;
 }
@@ -394,7 +389,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       prepend_space_to_oneshot_shift = false;
     } else if (is_typed_character(keycode, record)) {
       prepend_space_to_oneshot_shift = false;
-      last_was_s_tap = false;
       tap_unmodified_space();
     }
   }
@@ -409,7 +403,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     pending_shift_thumb_side = THUMB_NONE;
     if (opposite_side) {
-      last_was_s_tap = false;
       tap_unmodified_space();
     }
   }
@@ -542,28 +535,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       }
       return true;
 
-    case KC_S:
-        if (record->event.pressed) {
-            last_was_s_tap = record->tap.count > 0;
-            add_to_history(keycode);
-        }
-        return true;
-
-    case KC_MINUS:
-        if (record->event.pressed) {
-            if (last_was_s_tap) {
-                SEND_STRING("ch");
-            } else {
-                tap_code(KC_MINUS);   // deutsches ß
-            }
-
-            last_was_s_tap = false;
-        }
-        return false;
-
     default:
         if (record->event.pressed) {
-            last_was_s_tap = false;
             add_to_history(keycode);
         }
         return true;
