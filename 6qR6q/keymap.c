@@ -412,6 +412,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     last_home_thumb_tap = THUMB_NONE;
   }
 
+  // Custom QMK: replace ",c" with "sc". Only a comma tap arms the next press.
+  static bool comma_tapped = false;
+  if (record->event.pressed) {
+    bool unmodified = !(get_mods() | get_oneshot_mods() | get_weak_mods());
+    if (comma_tapped && keycode == KC_C && unmodified) {
+      tap_code(KC_BSPC);
+      tap_code(KC_S);
+      key_history[KEY_HISTORY_SIZE - 1] = KC_S;
+      // Let the normal C press complete the pair and update history.
+    }
+    comma_tapped = keycode == LT(4, KC_COMMA) && record->tap.count && unmodified;
+  }
+
   switch (keycode) {
     case ST_MACRO_0:
     if (record->event.pressed) {
